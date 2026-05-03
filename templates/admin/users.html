@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-people text-primary me-2"></i>
+            用户管理
+        </h2>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-list text-primary me-2"></i>
+            用户列表
+        </h5>
+        <div>
+            <select id="role-filter" class="form-select form-select-sm d-inline-block" style="width: auto;">
+                <option value="">全部角色</option>
+                <option value="student">学生</option>
+                <option value="teacher">教师</option>
+                <option value="admin">管理员</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>姓名</th>
+                            <th>邮箱</th>
+                            <th>角色</th>
+                            <th>班级/部门</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr data-role="{{ user.role }}">
+                            <td>{{ user.id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 32px; height: 32px;">
+                                        <i class="bi bi-person-circle text-primary"></i>
+                                    </div>
+                                    {{ user.username }}
+                                </div>
+                            </td>
+                            <td>{{ user.name or '-' }}</td>
+                            <td>{{ user.email or '-' }}</td>
+                            <td>
+                                {% if user.role == 'student' %}
+                                <span class="badge bg-secondary">学生</span>
+                                {% elif user.role == 'teacher' %}
+                                <span class="badge bg-success">教师</span>
+                                {% elif user.role == 'admin' %}
+                                <span class="badge bg-danger">管理员</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ user.role }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.class_info or user.department or '-' }}</td>
+                            <td>
+                                <small class="text-muted">{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" 
+                                       class="btn btn-outline-primary" title="编辑">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if user.id != current_user.id %}
+                                    <form action="{{ url_for('admin.delete_user', user_id=user.id) }}" 
+                                          method="POST" class="d-inline" 
+                                          onsubmit="return confirm('确定要删除该用户吗？');">
+                                        <button type="submit" class="btn btn-outline-danger" title="删除">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state py-5">
+                <i class="bi bi-people"></i>
+                <h5>暂无用户数据</h5>
+                <p class="text-muted">系统中还没有注册用户</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#role-filter').on('change', function() {
+        const role = $(this).val();
+        if (role === '') {
+            $('tbody tr').show();
+        } else {
+            $('tbody tr').each(function() {
+                if ($(this).data('role') === role) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

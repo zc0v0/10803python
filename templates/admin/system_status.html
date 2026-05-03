@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}系统状态 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-cpu text-primary me-2"></i>
+            系统状态
+        </h2>
+        <p class="text-muted mt-1">实时监控系统运行状态</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-success shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 64px; height: 64px;">
+                    <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="card-title mb-1">服务状态</h5>
+                <p class="text-success mb-0"><strong>运行中</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 64px; height: 64px;">
+                    <i class="bi bi-database text-primary" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="card-title mb-1">数据库</h5>
+                <p class="text-primary mb-0"><strong>已连接</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 64px; height: 64px;">
+                    <i class="bi bi-shield-check text-warning" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="card-title mb-1">防作弊系统</h5>
+                <p class="text-warning mb-0"><strong>已启用</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 64px; height: 64px;">
+                    <i class="bi bi-gear text-info" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="card-title mb-1">Flask版本</h5>
+                <p class="text-info mb-0"><strong>2.3.3</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    系统信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted" style="width: 150px;">系统名称</td>
+                            <td><strong>在线教育点播与防作弊考评系统</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">版本号</td>
+                            <td>1.0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">开发框架</td>
+                            <td>Flask 2.3.3</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">数据库</td>
+                            <td>SQLite (可配置MySQL/PostgreSQL)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">前端框架</td>
+                            <td>Bootstrap 5.3.0 + jQuery 3.7.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-check text-warning me-2"></i>
+                    防作弊功能状态
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            切屏检测
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            鼠标离开检测
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            复制粘贴禁用
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            右键菜单禁用
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            开发者工具检测
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            答题时间异常检测
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            活动心跳监控
+                        </div>
+                        <span class="badge bg-success rounded-pill">已启用</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check text-primary me-2"></i>
+                    核心功能模块
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="featureAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" 
+                                    data-bs-toggle="collapse" data-bs-target="#videoModule">
+                                <i class="bi bi-play-circle text-primary me-2"></i>
+                                视频点播模块
+                            </button>
+                        </h2>
+                        <div id="videoModule" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0 small">
+                                    <li class="mb-1">✓ 视频播放进度实时追踪</li>
+                                    <li class="mb-1">✓ 完播率精确统计</li>
+                                    <li class="mb-1">✓ 播放位置断点记录</li>
+                                    <li class="mb-1">✓ 支持倍速播放</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" 
+                                    data-bs-toggle="collapse" data-bs-target="#cheatingModule">
+                                <i class="bi bi-shield-exclamation text-warning me-2"></i>
+                                防作弊检测模块
+                            </button>
+                        </h2>
+                        <div id="cheatingModule" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0 small">
+                                    <li class="mb-1">✓ 窗口焦点检测（切屏）</li>
+                                    <li class="mb-1">✓ 鼠标进出检测</li>
+                                    <li class="mb-1">✓ 页面可见性检测</li>
+                                    <li class="mb-1">✓ 复制粘贴操作检测</li>
+                                    <li class="mb-1">✓ 右键菜单禁用</li>
+                                    <li class="mb-1">✓ 开发者工具检测</li>
+                                    <li class="mb-1">✓ 答题时间异常检测</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" 
+                                    data-bs-toggle="collapse" data-bs-target="#alertModule">
+                                <i class="bi bi-bell text-danger me-2"></i>
+                                告警通知模块
+                            </button>
+                        </h2>
+                        <div id="alertModule" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0 small">
+                                    <li class="mb-1">✓ 秒级实时告警</li>
+                                    <li class="mb-1">✓ 教师端实时通知</li>
+                                    <li class="mb-1">✓ 告警记录持久化</li>
+                                    <li class="mb-1">✓ 告警分类统计</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" 
+                                    data-bs-toggle="collapse" data-bs-target="#reportModule">
+                                <i class="bi bi-file-earmark-bar-graph text-success me-2"></i>
+                                报表导出模块
+                            </button>
+                        </h2>
+                        <div id="reportModule" class="accordion-collapse collapse" data-bs-parent="#featureAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0 small">
+                                    <li class="mb-1">✓ 学情追踪报表</li>
+                                    <li class="mb-1">✓ 成绩统计报表</li>
+                                    <li class="mb-1">✓ 作弊告警报表</li>
+                                    <li class="mb-1">✓ 支持Excel/CSV格式</li>
+                                    <li class="mb-1">✓ 格式美化与统计摘要</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    使用提示
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        首次使用请运行 <code class="bg-light px-1 rounded">flask init-db</code> 初始化数据库
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        运行 <code class="bg-light px-1 rounded">flask seed-data</code> 填充测试数据
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        默认测试账户：admin/admin123、teacher/teacher123、student1/student123
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        防作弊功能需在浏览器中实际测试验证
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        生产环境建议使用MySQL/PostgreSQL替代SQLite
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

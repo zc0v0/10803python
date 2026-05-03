@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}课程管理 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-book text-primary me-2"></i>
+            课程管理
+        </h2>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('teacher.create_course') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>创建课程
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if courses %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>课程名称</th>
+                        <th>课程代码</th>
+                        <th>学生数</th>
+                        <th>课件数</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>
+                            <div>
+                                <strong>{{ course.title }}</strong>
+                                <div class="small text-muted">{{ course.description[:50] if course.description else '-' }}</div>
+                            </div>
+                        </td>
+                        <td>{{ course.course_code or '-' }}</td>
+                        <td>{{ course.get_enrollment_count() }}</td>
+                        <td>{{ course.materials.count() }}</td>
+                        <td>
+                            {% if course.is_published %}
+                            <span class="badge bg-success">已发布</span>
+                            {% else %}
+                            <span class="badge bg-secondary">草稿</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ course.created_at.strftime('%Y-%m-%d') if course.created_at else '-' }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('teacher.course_detail', course_id=course.id) }}" 
+                                   class="btn btn-outline-primary" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}" 
+                                   class="btn btn-outline-secondary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('teacher.add_material', course_id=course.id) }}" 
+                                   class="btn btn-outline-success" title="添加课件">
+                                    <i class="bi bi-file-plus"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-5">
+            <i class="bi bi-book"></i>
+            <h5>还没有创建课程</h5>
+            <p class="text-muted">点击上方按钮创建您的第一门课程</p>
+            <a href="{{ url_for('teacher.create_course') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>创建课程
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

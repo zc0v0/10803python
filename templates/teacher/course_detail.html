@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}课程详情 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('teacher.dashboard') }}">教师工作台</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('teacher.courses') }}">课程管理</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">课程详情</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="col-auto">
+        <div class="btn-group">
+            <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}" 
+               class="btn btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i>编辑课程
+            </a>
+            <a href="{{ url_for('teacher.add_material', course_id=course.id) }}" 
+               class="btn btn-outline-success">
+                <i class="bi bi-plus-circle me-1"></i>添加课件
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="mb-2">{{ course.title }}</h3>
+                {% if course.course_code %}
+                <p class="text-muted mb-3">课程代码: {{ course.course_code }}</p>
+                {% endif %}
+                {% if course.description %}
+                <p class="mb-0">{{ course.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-primary">{{ students_data|length }}</div>
+                            <div class="stat-label">学生数</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-success">{{ materials|length }}</div>
+                            <div class="stat-label">课件数</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-warning">{{ exams|length }}</div>
+                            <div class="stat-label">考试数</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <ul class="nav nav-tabs mb-4" id="courseTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="materials-tab" data-bs-toggle="tab" 
+                        data-bs-target="#materials" type="button">
+                    <i class="bi bi-folder me-1"></i>课件
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="students-tab" data-bs-toggle="tab" 
+                        data-bs-target="#students" type="button">
+                    <i class="bi bi-people me-1"></i>学生
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="exams-tab" data-bs-toggle="tab" 
+                        data-bs-target="#exams" type="button">
+                    <i class="bi bi-clipboard-check me-1"></i>考试
+                </button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="courseTabsContent">
+            <div class="tab-pane fade show active" id="materials" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list text-primary me-2"></i>
+                            课程课件
+                        </h5>
+                        <a href="{{ url_for('teacher.add_material', course_id=course.id) }}" 
+                           class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-plus-lg me-1"></i>添加课件
+                        </a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if materials %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>标题</th>
+                                        <th>类型</th>
+                                        <th>时长</th>
+                                        <th>必修</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for material in materials %}
+                                    <tr>
+                                        <td>{{ material.order_index + 1 }}</td>
+                                        <td>{{ material.title }}</td>
+                                        <td>
+                                            {% if material.material_type == 'video' %}
+                                            <span class="badge bg-primary">视频</span>
+                                            {% elif material.material_type == 'document' %}
+                                            <span class="badge bg-secondary">文档</span>
+                                            {% elif material.material_type == 'pdf' %}
+                                            <span class="badge bg-info">PDF</span>
+                                            {% else %}
+                                            <span class="badge bg-light text-dark">{{ material.material_type }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if material.duration %}
+                                            {{ material.duration // 60 }}:{{ (material.duration % 60)|string().zfill(2) }}
+                                            {% else %}
+                                            -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if material.is_required %}
+                                            <span class="badge bg-danger">必修</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">选修</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('student.play_material', material_id=material.id) }}" 
+                                                   class="btn btn-outline-primary" title="预览">
+                                                    <i class="bi bi-play"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-folder" style="font-size: 3rem;"></i>
+                            <p class="text-muted mb-0">暂无课件</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="students" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0">
+                            <i class="bi bi-people text-primary me-2"></i>
+                            选课学生
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if students_data %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>学生</th>
+                                        <th>完成课件数</th>
+                                        <th>完成率</th>
+                                        <th>选课时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for data in students_data %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ data.student.name or data.student.username }}</strong>
+                                                <div class="small text-muted">@{{ data.student.username }}</div>
+                                            </div>
+                                        </td>
+                                        <td>{{ data.completed_materials }} / {{ materials|length }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 8px; max-width: 100px;">
+                                                    <div class="progress-bar {% if data.completion_rate >= 70 %}bg-success{% elif data.completion_rate >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                         style="width: {{ data.completion_rate }}%;"></div>
+                                                </div>
+                                                <span>{{ data.completion_rate|round(1) }}%</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ data.enrollment.enrolled_at.strftime('%Y-%m-%d') if data.enrollment.enrolled_at else '-' }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('teacher.evaluate_student', student_id=data.student.id, course_id=course.id) }}" 
+                                                   class="btn btn-outline-warning" title="评教">
+                                                    <i class="bi bi-star"></i>
+                                                </a>
+                                                <a href="{{ url_for('teacher.edit_grade', student_id=data.student.id, course_id=course.id) }}" 
+                                                   class="btn btn-outline-success" title="打分">
+                                                    <i class="bi bi-award"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-people" style="font-size: 3rem;"></i>
+                            <p class="text-muted mb-0">暂无选课学生</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="exams" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clipboard-check text-primary me-2"></i>
+                            课程考试
+                        </h5>
+                        <a href="{{ url_for('teacher.create_exam') }}" 
+                           class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-plus-lg me-1"></i>创建考试
+                        </a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if exams %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>考试名称</th>
+                                        <th>类型</th>
+                                        <th>时长</th>
+                                        <th>题目数</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for exam in exams %}
+                                    <tr>
+                                        <td>{{ exam.title }}</td>
+                                        <td>
+                                            {% if exam.exam_type == 'quiz' %}
+                                            <span class="badge bg-info">小测</span>
+                                            {% elif exam.exam_type == 'midterm' %}
+                                            <span class="badge bg-warning">期中</span>
+                                            {% elif exam.exam_type == 'final' %}
+                                            <span class="badge bg-danger">期末</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">{{ exam.exam_type }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ exam.duration }} 分钟</td>
+                                        <td>{{ exam.questions.count() }}</td>
+                                        <td>
+                                            {% if exam.is_published %}
+                                            <span class="badge bg-success">已发布</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">草稿</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('teacher.exam_detail', exam_id=exam.id) }}" 
+                                                   class="btn btn-outline-primary" title="详情">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state py-4">
+                            <i class="bi bi-clipboard" style="font-size: 3rem;"></i>
+                            <p class="text-muted mb-0">暂无考试</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

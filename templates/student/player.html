@@ -99,12 +99,14 @@
                     <div class="col-md-6 text-md-end mt-2 mt-md-0">
                         <div class="d-flex justify-content-md-end align-items-center">
                             <span class="time-display me-3 text-muted">
-                                {% if progress %}
-                                {{ formatDuration(progress.current_position) if progress else '0:00' }} / 
-                                {{ formatDuration(material.duration) }}
+                                {% if progress and progress.current_position %}
+                                {% set pos = progress.current_position|int %}
+                                {{ (pos // 60)|string }}:{{ (pos % 60)|string().zfill(2) }} / 
                                 {% else %}
-                                0:00 / {{ formatDuration(material.duration) }}
+                                0:00 / 
                                 {% endif %}
+                                {% set dur = material.duration|int %}
+                                {{ (dur // 60)|string }}:{{ (dur % 60)|string().zfill(2) }}
                             </span>
                             <select class="form-select form-select-sm speed-control me-2" style="width: auto;">
                                 <option value="0.5">0.5x</option>
@@ -161,9 +163,12 @@
                                 <i class="bi bi-play-circle text-secondary me-2"></i>
                                 {% endif %}
                                 <div>
-                                    <h6 class="mb-0 small {% if mat.id == material.id %}text-white{% else %}">{{ 'text-dark' if mat.is_required else 'text-secondary' }}</h6>
+                                    <h6 class="mb-0 small {% if mat.id == material.id %}text-white{% elif mat.is_required %}text-dark{% else %}text-secondary{% endif %}">
+                                        {{ mat.title }}
+                                    </h6>
                                     <small class="{% if mat.id == material.id %}text-white-50{% else %}text-muted{% endif %}">
-                                        {{ mat.duration // 60 }}:{{ (mat.duration % 60)|string().zfill(2) }}
+                                        {% set dur = mat.duration|int %}
+                                        {{ (dur // 60)|string }}:{{ (dur % 60)|string().zfill(2) }}
                                         {% if not mat.is_required %}
                                         <span class="badge bg-secondary ms-1">选学</span>
                                         {% endif %}

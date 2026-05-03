@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}我的考试 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-clipboard-check text-primary me-2"></i>
+            我的考试
+        </h2>
+    </div>
+</div>
+
+{% if exams_data %}
+<div class="row">
+    {% for data in exams_data %}
+    {% set exam = data.exam %}
+    {% set attempts = data.attempts %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-2">{{ exam.title }}</h5>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-book me-1"></i>{{ exam.course.title }}
+                </p>
+                
+                <div class="row mb-3">
+                    <div class="col-4">
+                        <div class="text-center">
+                            <div class="fw-bold text-primary">{{ exam.questions.count() }}</div>
+                            <div class="small text-muted">题目</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <div class="fw-bold text-success">{{ exam.duration }}分</div>
+                            <div class="small text-muted">时长</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <div class="fw-bold text-warning">{{ exam.max_attempts }}次</div>
+                            <div class="small text-muted">机会</div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if attempts %}
+                <div class="mb-3">
+                    <h6 class="mb-2 text-muted small">历史记录</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr class="small">
+                                    <th>次数</th>
+                                    <th>得分</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in attempts %}
+                                <tr>
+                                    <td>第{{ attempt.attempt_number }}次</td>
+                                    <td>
+                                        {% if attempt.score is not none %}
+                                        <span class="fw-bold">{{ attempt.score|round(1) }}</span>
+                                        {% else %}
+                                        <span class="text-muted">进行中</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if attempt.is_submitted %}
+                                            {% if attempt.is_passed %}
+                                            <span class="badge bg-success">通过</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">未通过</span>
+                                            {% endif %}
+                                        {% else %}
+                                        <span class="badge bg-secondary">未提交</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2">
+                    {% if data.can_take %}
+                    <a href="{{ url_for('student.take_exam', exam_id=exam.id) }}" 
+                       class="btn btn-primary">
+                        <i class="bi bi-play-fill me-1"></i>开始考试
+                    </a>
+                    {% else %}
+                    <button class="btn btn-secondary" disabled>
+                        <i class="bi bi-ban me-1"></i>已达最大次数
+                    </button>
+                    {% endif %}
+                    
+                    {% if attempts %}
+                    <a href="{{ url_for('student.exam_results', exam_id=exam.id) }}" 
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-bar-chart me-1"></i>查看结果
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state py-5">
+            <i class="bi bi-clipboard-check"></i>
+            <h5>暂无考试</h5>
+            <p class="text-muted">目前没有可参加的考试</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('student.dashboard') }}">首页</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('student.courses') }}">我的课程</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">{{ course.title }}</h2>
+        <p class="text-muted mt-1 mb-0">
+            <i class="bi bi-person me-1"></i>
+            {{ course.teacher.name or course.teacher.username }}
+        </p>
+    </div>
+</div>
+
+{% if course.description %}
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-0">{{ course.description }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-folder text-primary me-2"></i>
+                    课程课件
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if materials_data %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 60px;">序号</th>
+                                <th>标题</th>
+                                <th style="width: 100px;">类型</th>
+                                <th style="width: 100px;">时长</th>
+                                <th style="width: 120px;">进度</th>
+                                <th style="width: 80px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in materials_data %}
+                            {% set material = data.material %}
+                            {% set progress = data.progress %}
+                            <tr>
+                                <td class="text-center">{{ loop.index }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if progress and progress.is_completed %}
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        {% elif not material.is_required %}
+                                        <i class="bi bi-book text-secondary me-2"></i>
+                                        {% else %}
+                                        <i class="bi bi-play-circle text-primary me-2"></i>
+                                        {% endif %}
+                                        <div>
+                                            <div>{{ material.title }}</div>
+                                            {% if not material.is_required %}
+                                            <small class="text-muted">选学内容</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if material.material_type == 'video' %}
+                                    <span class="badge bg-primary">视频</span>
+                                    {% elif material.material_type == 'document' %}
+                                    <span class="badge bg-secondary">文档</span>
+                                    {% elif material.material_type == 'pdf' %}
+                                    <span class="badge bg-info">PDF</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">{{ material.material_type }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if material.duration %}
+                                    {{ material.duration // 60 }}:{{ (material.duration % 60)|string().zfill(2) }}
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if progress %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                            <div class="progress-bar {% if progress.is_completed %}bg-success{% else %}bg-primary{% endif %}" 
+                                                 style="width: {{ progress.completion_percentage }}%;"></div>
+                                        </div>
+                                        <span class="small">{{ progress.completion_percentage|round(0) }}%</span>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">0%</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('student.play_material', material_id=material.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-play-fill me-1"></i>
+                                        {% if progress and progress.is_completed %}复习{% else %}学习{% endif %}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-folder" style="font-size: 3rem;"></i>
+                    <p class="text-muted mb-0">暂无课件</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up text-primary me-2"></i>
+                    学习进度
+                </h5>
+            </div>
+            <div class="card-body">
+                {% set total_materials = materials_data|length %}
+                {% set completed_materials = materials_data|selectattr('progress.is_completed', 'equalto', true)|list|length %}
+                {% set overall_progress = (completed_materials / total_materials * 100) if total_materials > 0 else 0 %}
+                
+                <div class="text-center mb-4">
+                    <div class="display-4 text-primary mb-1">{{ overall_progress|round(1) }}%</div>
+                    <div class="text-muted">总体完成率</div>
+                </div>
+                
+                <div class="progress mb-4" style="height: 12px;">
+                    <div class="progress-bar {% if overall_progress >= 70 %}bg-success{% elif overall_progress >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                         style="width: {{ overall_progress }}%;"></div>
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-number text-primary">{{ completed_materials }}</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-number text-secondary">{{ total_materials - completed_materials }}</div>
+                            <div class="stat-label">未完成</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if exams %}
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check text-warning me-2"></i>
+                    课程考试
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for exam in exams %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ exam.title }}</h6>
+                                <small class="text-muted">
+                                    {{ exam.questions.count() }} 题 | {{ exam.duration }} 分钟
+                                </small>
+                            </div>
+                            <a href="{{ url_for('student.take_exam', exam_id=exam.id) }}" 
+                               class="btn btn-sm btn-outline-warning">
+                                参加
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card border-warning">
+            <div class="card-header bg-warning bg-opacity-10 border-warning py-3">
+                <h5 class="mb-0 text-warning">
+                    <i class="bi bi-shield-check me-2"></i>
+                    学习提示
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        请保持在学习页面
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        鼠标离开将被记录
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        完成课件后方可参加考试
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        考试期间禁止切屏
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

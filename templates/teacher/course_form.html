@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}{% if course %}编辑课程{% else %}创建课程{% endif %} - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('teacher.dashboard') }}">教师工作台</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('teacher.courses') }}">课程管理</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {% if course %}编辑课程{% else %}创建课程{% endif %}
+                </li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">
+            <i class="bi bi-book text-primary me-2"></i>
+            {% if course %}编辑课程{% else %}创建新课程{% endif %}
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil text-primary me-2"></i>
+                    课程信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" 
+                      action="{% if course %}{{ url_for('teacher.edit_course', course_id=course.id) }}{% else %}{{ url_for('teacher.create_course') }}{% endif %}">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="title" class="form-label">课程名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   value="{{ course.title if course else '' }}" required
+                                   placeholder="请输入课程名称">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="course_code" class="form-label">课程代码</label>
+                            <input type="text" class="form-control" id="course_code" name="course_code"
+                                   value="{{ course.course_code if course else '' }}"
+                                   placeholder="例如: CS101">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">课程描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"
+                                  placeholder="请输入课程描述...">{{ course.description if course else '' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">课程分类</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="" {% if not course or not course.category %}selected{% endif %}>请选择分类</option>
+                                <option value="programming" {% if course and course.category == 'programming' %}selected{% endif %}>编程开发</option>
+                                <option value="design" {% if course and course.category == 'design' %}selected{% endif %}>设计创意</option>
+                                <option value="business" {% if course and course.category == 'business' %}selected{% endif %}>商业管理</option>
+                                <option value="language" {% if course and course.category == 'language' %}selected{% endif %}>语言学习</option>
+                                <option value="other" {% if course and course.category == 'other' %}selected{% endif %}>其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="difficulty" class="form-label">难度级别</label>
+                            <select class="form-select" id="difficulty" name="difficulty">
+                                <option value="beginner" {% if not course or course.difficulty == 'beginner' %}selected{% endif %}>入门级</option>
+                                <option value="intermediate" {% if course and course.difficulty == 'intermediate' %}selected{% endif %}>中级</option>
+                                <option value="advanced" {% if course and course.difficulty == 'advanced' %}selected{% endif %}>高级</option>
+                                <option value="expert" {% if course and course.difficulty == 'expert' %}selected{% endif %}>专家级</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_published" name="is_published"
+                                   {% if course and course.is_published %}checked{% endif %}>
+                            <label class="form-check-label" for="is_published">
+                                发布课程（学生可见）
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary">
+                            <i class="bi bi-x me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            {% if course %}保存修改{% else %}创建课程{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    提示信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>课程代码</strong>应为唯一标识符
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>发布状态</strong>控制学生是否可见
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        创建课程后可添加课件和考试
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        课程描述将显示在课程详情页
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if course %}
+        <div class="card mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-link-45deg text-primary me-2"></i>
+                    快捷操作
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('teacher.course_detail', course_id=course.id) }}" 
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-eye me-1"></i>查看课程详情
+                    </a>
+                    <a href="{{ url_for('teacher.add_material', course_id=course.id) }}" 
+                       class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle me-1"></i>添加课件
+                    </a>
+                    <a href="{{ url_for('teacher.create_exam') }}?course_id={{ course.id }}" 
+                       class="btn btn-outline-warning">
+                        <i class="bi bi-clipboard-plus me-1"></i>创建考试
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

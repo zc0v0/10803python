@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}我的课程 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-book text-primary me-2"></i>
+            课程中心
+        </h2>
+    </div>
+</div>
+
+{% if enrollments %}
+<div class="card mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+            <i class="bi bi-folder text-primary me-2"></i>
+            已选课程
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for enrollment in enrollments %}
+            {% set course = enrollment.course %}
+            {% set materials = course.materials.filter_by(is_required=True).all() %}
+            {% set completed = namespace(value=0) %}
+            {% for m in materials %}
+                {% set progress = m.video_progresses.filter_by(student_id=current_user.id).first() %}
+                {% if progress and progress.is_completed %}
+                    {% set completed.value = completed.value + 1 %}
+                {% endif %}
+            {% endfor %}
+            {% set completion_rate = (completed.value / materials|length * 100) if materials else 0 %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-light shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="flex-grow-1">
+                                <h6 class="card-title mb-1">
+                                    <a href="{{ url_for('student.course_detail', course_id=course.id) }}" 
+                                       class="text-decoration-none text-dark">
+                                        {{ course.title }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-person me-1"></i>
+                                    {{ course.teacher.name or course.teacher.username }}
+                                </small>
+                            </div>
+                            <div>
+                                {% if completion_rate >= 90 %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif completion_rate > 0 %}
+                                <span class="badge bg-warning">学习中</span>
+                                {% else %}
+                                <span class="badge bg-secondary">未开始</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted">学习进度</span>
+                                <span class="fw-bold">{{ completion_rate|round(1) }}%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar {% if completion_rate >= 70 %}bg-success{% elif completion_rate >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                     style="width: {{ completion_rate }}%;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                选课时间: {{ enrollment.enrolled_at.strftime('%Y-%m-%d') if enrollment.enrolled_at else '-' }}
+                            </span>
+                            <a href="{{ url_for('student.course_detail', course_id=course.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                继续学习 <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if available_courses %}
+<div class="card">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+            <i class="bi bi-search text-primary me-2"></i>
+            可选课程
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for course in available_courses %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-light shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title mb-1">{{ course.title }}</h6>
+                        <small class="text-muted d-block mb-2">
+                            <i class="bi bi-person me-1"></i>
+                            {{ course.teacher.name or course.teacher.username }}
+                        </small>
+                        {% if course.description %}
+                        <p class="small text-muted mb-3">{{ course.description[:100] }}{% if course.description|length > 100 %}...{% endif %}</p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="small text-muted">
+                                <i class="bi bi-file-earmark me-1"></i>
+                                {{ course.materials.count() }} 个课件
+                            </div>
+                            <form action="{{ url_for('student.enroll_course', course_id=course.id) }}" method="POST">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus me-1"></i>选修课程
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if not enrollments and not available_courses %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state py-5">
+            <i class="bi bi-book"></i>
+            <h5>暂无课程</h5>
+            <p class="text-muted">目前没有可选择的课程</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

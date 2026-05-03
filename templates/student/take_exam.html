@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.title }} - 在线教育系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exam-warning {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+    }
+    .question-card {
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #0d6efd;
+    }
+    .question-nav {
+        position: sticky;
+        top: 70px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="exam-warning" class="exam-warning alert alert-danger alert-dismissible fade show d-none" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <strong id="warning-message">检测到异常行为！</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="mb-0">{{ exam.title }}</h2>
+        <p class="text-muted mt-1">
+            <i class="bi bi-book me-1"></i>{{ exam.course.title }}
+        </p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <div class="d-inline-flex align-items-center bg-light rounded p-3">
+            <i class="bi bi-clock text-primary me-2" style="font-size: 1.5rem;"></i>
+            <div class="text-start">
+                <div class="small text-muted">剩余时间</div>
+                <div id="exam-timer" class="fw-bold text-primary" style="font-size: 1.5rem;">
+                    {{ exam.duration }}:00
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning bg-opacity-10 border-warning py-3">
+        <h5 class="mb-0 text-warning">
+            <i class="bi bi-shield-exclamation me-2"></i>
+            考试须知（防作弊提示）
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>禁止切屏：</strong>鼠标离开窗口将被记录
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>禁止复制粘贴：</strong>复制粘贴操作将触发告警
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>禁止右键菜单：</strong>右键功能已被禁用
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>禁止开发者工具：</strong>F12等快捷键已被禁用
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>答题监控：</strong>异常答题时间将被标记
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>系统监控：</strong>所有异常行为将被记录并告警
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-9">
+        <form id="exam-form">
+            {% set questions = exam.questions.order_by('order_index').all() %}
+            {% if questions %}
+                {% for question in questions %}
+                <div class="card question-card" id="question-{{ question.id }}">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <span class="badge bg-primary me-2">{{ loop.index }}</span>
+                                第{{ loop.index }}题
+                                {% if question.points %}
+                                <span class="text-muted small">({{ question.points }}分)</span>
+                                {% endif %}
+                            </h6>
+                            <span class="badge {% if question.question_type == 'multiple_choice' %}bg-info{% elif question.question_type == 'true_false' %}bg-success{% elif question.question_type == 'multiple_select' %}bg-warning{% elif question.question_type == 'fill_blank' %}bg-secondary{% else %}bg-light text-dark{% endif %}">
+                                {% if question.question_type == 'multiple_choice' %}
+                                单选题
+                                {% elif question.question_type == 'multiple_select' %}
+                                多选题
+                                {% elif question.question_type == 'true_false' %}
+                                判断题
+                                {% elif question.question_type == 'fill_blank' %}
+                                填空题
+                                {% elif question.question_type == 'essay' %}
+                                问答题
+                                {% else %}
+                                {{ question.question_type }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <p class="mb-0">{{ question.content }}</p>
+                        </div>
+                        
+                        {% if question.question_type in ['multiple_choice', 'multiple_select', 'true_false'] and question.options %}
+                            {% set options = question.options %}
+                            {% if options is string %}
+                                {% set options = options|from_json %}
+                            {% endif %}
+                            {% if options %}
+                            <div class="options-container">
+                                {% for option in options %}
+                                <div class="form-check mb-2">
+                                    {% if question.question_type == 'multiple_select' %}
+                                    <input class="form-check-input" type="checkbox" 
+                                           name="answer_{{ question.id }}" 
+                                           value="{{ option.id }}" id="option-{{ question.id }}-{{ option.id }}">
+                                    {% else %}
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" 
+                                           value="{{ option.id }}" id="option-{{ question.id }}-{{ option.id }}">
+                                    {% endif %}
+                                    <label class="form-check-label w-100 py-2" for="option-{{ question.id }}-{{ option.id }}">
+                                        <strong>{{ 'ABCDEFGHIJK'[option.id|int - 1] if option.id is number and option.id <= 9 else option.id }}.</strong>
+                                        {{ option.text }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% elif question.question_type == 'fill_blank' %}
+                        <div class="mb-3">
+                            <input type="text" class="form-control" name="answer_{{ question.id }}"
+                                   placeholder="请输入答案...">
+                        </div>
+                        {% elif question.question_type == 'essay' %}
+                        <div class="mb-3">
+                            <textarea class="form-control" name="answer_{{ question.id }}" 
+                                      rows="5" placeholder="请输入答案..."></textarea>
+                        </div>
+                        {% endif %}
+                        
+                        {% if question.explanation %}
+                        <div class="alert alert-info mt-3 mb-0 small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            <strong>提示：</strong>{{ question.explanation }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="empty-state py-5">
+                        <i class="bi bi-question-circle" style="font-size: 3rem;"></i>
+                        <h5>暂无题目</h5>
+                        <p class="text-muted">该考试尚未添加题目</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card question-nav">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0">
+                    <i class="bi bi-list-ol me-1"></i>题目导航
+                </h6>
+            </div>
+            <div class="card-body">
+                {% set questions = exam.questions.order_by('order_index').all() %}
+                {% if questions %}
+                <div class="row g-2">
+                    {% for question in questions %}
+                    <div class="col-3">
+                        <a href="#question-{{ question.id }}" 
+                           class="btn btn-outline-secondary btn-sm w-100 question-nav-btn"
+                           data-question-id="{{ question.id }}">
+                            {{ loop.index }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                <hr class="my-3">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary" id="submit-exam-btn">
+                        <i class="bi bi-check-circle me-1"></i>提交考试
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    const examId = {{ exam.id }};
+    const duration = {{ exam.duration }} * 60;
+    let remainingTime = duration;
+    let timerInterval;
+    let examManager;
+    
+    function startExam() {
+        $.ajax({
+            url: `/api/exam/start/${examId}`,
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    console.log('Exam started, attempt_id:', response.attempt_id);
+                    examManager = new ExamManager({
+                        examId: examId,
+                        attemptId: response.attempt_id,
+                        duration: duration,
+                        onWarning: function(message) {
+                            showExamWarning(message);
+                        },
+                        onSubmit: function() {
+                            submitExam();
+                        }
+                    });
+                    startTimer();
+                } else {
+                    alert(response.message || '无法开始考试');
+                }
+            },
+            error: function() {
+                alert('开始考试失败，请刷新页面重试');
+            }
+        });
+    }
+    
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(function() {
+            remainingTime--;
+            updateTimerDisplay();
+            
+            if (remainingTime <= 0) {
+                clearInterval(timerInterval);
+                showToast('考试时间已到，自动提交', 'warning');
+                submitExam();
+            }
+            
+            if (remainingTime <= 300) {
+                $('#exam-timer').addClass('text-danger').removeClass('text-primary');
+            }
+        }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+        const minutes = Math.floor(remainingTime / 60);
+        const seconds = remainingTime % 60;
+        $('#exam-timer').text(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+    }
+    
+    function showExamWarning(message) {
+        $('#warning-message').text(message);
+        $('#exam-warning').removeClass('d-none');
+    }
+    
+    function submitExam() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+        
+        const answers = {};
+        $('form#exam-form input[type="radio"]:checked, form#exam-form input[type="checkbox"]:checked').each(function() {
+            const name = $(this).attr('name');
+            const value = $(this).val();
+            const questionId = name.replace('answer_', '');
+            
+            if (!answers[questionId]) {
+                answers[questionId] = [];
+            }
+            answers[questionId].push(value);
+        });
+        
+        $('form#exam-form input[type="text"], form#exam-form textarea').each(function() {
+            const name = $(this).attr('name');
+            const value = $(this).val();
+            if (value) {
+                const questionId = name.replace('answer_', '');
+                answers[questionId] = value;
+            }
+        });
+        
+        if (examManager) {
+            examManager.forceSubmit = true;
+            examManager.submitExam();
+        } else {
+            showToast('请先开始考试', 'warning');
+        }
+    }
+    
+    $('#submit-exam-btn').on('click', function() {
+        if (confirm('确定要提交考试吗？提交后无法修改答案。')) {
+            submitExam();
+        }
+    });
+    
+    $(window).on('beforeunload', function(e) {
+        if (examManager && !examManager.forceSubmit) {
+            const message = '您正在进行考试，确定要离开页面吗？';
+            e.preventDefault();
+            e.returnValue = message;
+            return message;
+        }
+    });
+    
+    startExam();
+});
+</script>
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}

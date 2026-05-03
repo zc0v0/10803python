@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-person-circle text-primary me-2"></i>
+            个人资料
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto" 
+                         style="width: 120px; height: 120px;">
+                        <i class="bi bi-person-circle text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                </div>
+                <h4 class="mb-1">{{ user.name or user.username }}</h4>
+                <p class="text-muted mb-3">@{{ user.username }}</p>
+                <span class="badge {% if user.role == 'student' %}bg-secondary{% elif user.role == 'teacher' %}bg-success{% else %}bg-danger{% endif %}">
+                    {% if user.role == 'student' %}
+                    <i class="bi bi-mortarboard me-1"></i>学生
+                    {% elif user.role == 'teacher' %}
+                    <i class="bi bi-person-badge me-1"></i>教师
+                    {% elif user.role == 'admin' %}
+                    <i class="bi bi-gear me-1"></i>管理员
+                    {% endif %}
+                </span>
+                <hr class="my-4">
+                <div class="text-start small text-muted">
+                    <p class="mb-2"><i class="bi bi-calendar me-2"></i>注册时间: {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '未知' }}</p>
+                    <p class="mb-2"><i class="bi bi-envelope me-2"></i>邮箱: {{ user.email or '未设置' }}</p>
+                    <p class="mb-0"><i class="bi bi-building me-2"></i>{{ user.class_info or '未设置' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil text-primary me-2"></i>
+                    编辑资料
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.profile') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="username" 
+                                   value="{{ user.username }}" disabled>
+                            <small class="text-muted">用户名不可修改</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">真实姓名</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   value="{{ user.name or '' }}" placeholder="请输入真实姓名">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="{{ user.email or '' }}" placeholder="请输入邮箱">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="class_info" class="form-label">班级/部门</label>
+                            <input type="text" class="form-control" id="class_info" name="class_info"
+                                   value="{{ user.class_info or '' }}" placeholder="请输入班级或部门">
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6 class="mb-3">
+                        <i class="bi bi-lock text-secondary me-2"></i>
+                        修改密码
+                        <small class="text-muted fw-normal">(留空则不修改)</small>
+                    </h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="current_password" class="form-label">当前密码</label>
+                            <input type="password" class="form-control" id="current_password" 
+                                   name="current_password" placeholder="请输入当前密码">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="new_password" class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="new_password" 
+                                   name="new_password" placeholder="请输入新密码">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">确认新密码</label>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   name="confirm_password" placeholder="请再次输入新密码">
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
