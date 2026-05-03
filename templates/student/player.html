@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}播放 - {{ material.title }} - 在线教育系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .video-warning {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('student.dashboard') }}">
+                <i class="bi bi-house-door me-1"></i>首页
+            </a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('student.course_detail', course_id=course.id) }}">
+                {{ course.title }}
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {{ material.title }}
+        </li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-9">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-play-circle text-primary me-2"></i>
+                    {{ material.title }}
+                </h5>
+                <div class="d-flex align-items-center">
+                    {% if progress and progress.is_completed %}
+                    <span class="badge bg-success me-2 completion-badge">
+                        <i class="bi bi-check-circle me-1"></i>已完成
+                    </span>
+                    {% endif %}
+                    <span class="text-muted small">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ material.duration // 60 }}:{{ (material.duration % 60)|string().zfill(2) }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="video-container bg-dark">
+                    {% if material.url %}
+                    <video id="video-player" 
+                           data-material-id="{{ material.id }}"
+                           controls 
+                           class="w-100 h-100">
+                        <source src="{{ material.url }}" type="video/mp4">
+                        您的浏览器不支持视频播放
+                    </video>
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100 text-white">
+                        <div class="text-center p-5">
+                            <i class="bi bi-film display-1 text-secondary mb-3"></i>
+                            <h5 class="text-secondary">示例视频</h5>
+                            <p class="text-muted small mb-4">
+                                实际使用时可配置真实视频URL<br>
+                                当前模拟演示防作弊功能
+                            </p>
+                            <button id="simulate-play-btn" class="btn btn-primary">
+                                <i class="bi bi-play-fill me-2"></i>模拟播放
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-light">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <span class="text-muted me-2">播放进度：</span>
+                            <div class="progress flex-grow-1" style="height: 10px;">
+                                <div class="progress-bar video-progress-bar" 
+                                     role="progressbar" 
+                                     style="width: {{ progress.completion_percentage if progress else 0 }}%;">
+                                </div>
+                            </div>
+                            <span class="progress-percent ms-2 fw-bold text-primary">
+                                {{ (progress.completion_percentage if progress else 0)|round(1) }}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                        <div class="d-flex justify-content-md-end align-items-center">
+                            <span class="time-display me-3 text-muted">
+                                {% if progress %}
+                                {{ formatDuration(progress.current_position) if progress else '0:00' }} / 
+                                {{ formatDuration(material.duration) }}
+                                {% else %}
+                                0:00 / {{ formatDuration(material.duration) }}
+                                {% endif %}
+                            </span>
+                            <select class="form-select form-select-sm speed-control me-2" style="width: auto;">
+                                <option value="0.5">0.5x</option>
+                                <option value="0.75">0.75x</option>
+                                <option value="1" selected>1x</option>
+                                <option value="1.25">1.25x</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2x</option>
+                            </select>
+                            <button class="btn btn-outline-primary btn-sm fullscreen-btn">
+                                <i class="bi bi-fullscreen me-1"></i>全屏
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if material.description %}
+        <div class="card mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    课件简介
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ material.description }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-list text-primary me-2"></i>
+                    课程目录
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% set materials = course.materials.order_by('order_index').all() %}
+                    {% for mat in materials %}
+                    <a href="{{ url_for('student.play_material', material_id=mat.id) }}" 
+                       class="list-group-item list-group-item-action {% if mat.id == material.id %}active{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                {% set mat_progress = mat.video_progresses.filter_by(student_id=current_user.id).first() %}
+                                {% if mat_progress and mat_progress.is_completed %}
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                {% else %}
+                                <i class="bi bi-play-circle text-secondary me-2"></i>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0 small {% if mat.id == material.id %}text-white{% else %}">{{ 'text-dark' if mat.is_required else 'text-secondary' }}</h6>
+                                    <small class="{% if mat.id == material.id %}text-white-50{% else %}text-muted{% endif %}">
+                                        {{ mat.duration // 60 }}:{{ (mat.duration % 60)|string().zfill(2) }}
+                                        {% if not mat.is_required %}
+                                        <span class="badge bg-secondary ms-1">选学</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            {% if mat_progress and mat_progress.completion_percentage > 0 %}
+                            <span class="badge bg-primary rounded-pill">
+                                {{ mat_progress.completion_percentage|round(0) }}%
+                            </span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-warning">
+            <div class="card-header bg-warning bg-opacity-10 border-warning py-3">
+                <h5 class="mb-0 text-warning">
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    学习监控
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    为确保学习质量，系统正在监控您的学习行为：
+                </p>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-eye text-primary me-2"></i>
+                        窗口焦点监控
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-clock text-primary me-2"></i>
+                        学习时长记录
+                    </li>
+                    <li>
+                        <i class="bi bi-bar-chart text-primary me-2"></i>
+                        完播率统计
+                    </li>
+                </ul>
+                <hr class="my-3">
+                <div class="alert alert-info mb-0 small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    离开页面或失去焦点将被记录，请保持专注学习！
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 d-grid gap-2">
+            <a href="{{ url_for('student.course_detail', course_id=course.id) }}" 
+               class="btn btn-outline-secondary back-to-course">
+                <i class="bi bi-arrow-left me-1"></i>返回课程
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function formatDuration(seconds) {
+        if (!seconds) return '0:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    $(document).ready(function() {
+        $('#simulate-play-btn').on('click', function() {
+            const videoElement = $('<video id="video-player" data-material-id="{{ material.id }}">')
+                .attr('controls', true)
+                .addClass('w-100 h-100');
+            
+            $('.video-container').html(videoElement);
+            
+            showToast('模拟播放已启动，防作弊监控已激活', 'info');
+            
+            const player = new VideoPlayer({
+                videoElement: 'video-player',
+                materialId: {{ material.id }},
+                onProgress: function(progress) {
+                    console.log('Progress:', progress);
+                },
+                onComplete: function(progress) {
+                    showToast('🎉 恭喜完成本课件学习！', 'success');
+                }
+            });
+        });
+    });
+</script>
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
+{% endblock %}

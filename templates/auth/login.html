@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="bi bi-mortarboard-fill me-2"></i>
+                    在线教育系统
+                </h3>
+                <p class="mb-0 mt-2 text-light opacity-75">用户登录</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-4">
+                        <label for="username" class="form-label">
+                            <i class="bi bi-person me-1"></i>用户名
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="username" 
+                               name="username" placeholder="请输入用户名" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock me-1"></i>密码
+                        </label>
+                        <input type="password" class="form-control form-control-lg" id="password" 
+                               name="password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="text-muted mb-2">还没有账户？</p>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-1"></i>立即注册
+                    </a>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <div class="row text-muted small">
+                    <div class="col-md-4">
+                        <strong>管理员：</strong>admin<br>
+                        <span class="text-secondary">密码: admin123</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>教师：</strong>teacher<br>
+                        <span class="text-secondary">密码: teacher123</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>学生：</strong>student1<br>
+                        <span class="text-secondary">密码: student123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h6 class="alert-heading">
+                <i class="bi bi-shield-check me-2"></i>防作弊说明
+            </h6>
+            <p class="mb-0 small">
+                本系统具备完善的防作弊功能，包括：切屏检测、窗口焦点监控、复制粘贴禁用、答题时间异常检测等。
+                考试期间请保持在当前页面，所有异常行为将被记录并触发告警。
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
