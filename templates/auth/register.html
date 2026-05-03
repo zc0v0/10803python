@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="bi bi-person-plus-fill me-2"></i>
+                    用户注册
+                </h3>
+                <p class="mb-0 mt-2 text-light opacity-75">创建您的账户</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person me-1"></i>用户名 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="username" 
+                                   name="username" placeholder="请输入用户名" required autofocus>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">
+                                <i class="bi bi-person-badge me-1"></i>真实姓名
+                            </label>
+                            <input type="text" class="form-control" id="name" 
+                                   name="name" placeholder="请输入真实姓名">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock me-1"></i>密码 <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" id="password" 
+                                   name="password" placeholder="请输入密码" required>
+                            <div class="form-text">密码长度至少6位</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">
+                                <i class="bi bi-lock-fill me-1"></i>确认密码 <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   name="confirm_password" placeholder="请再次输入密码" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="bi bi-envelope me-1"></i>邮箱
+                            </label>
+                            <input type="email" class="form-control" id="email" 
+                                   name="email" placeholder="请输入邮箱">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">
+                                <i class="bi bi-people me-1"></i>用户角色 <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="student" selected>学生</option>
+                                <option value="teacher">教师</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="class_info" class="form-label">
+                            <i class="bi bi-building me-1"></i>班级/部门
+                        </label>
+                        <input type="text" class="form-control" id="class_info" 
+                               name="class_info" placeholder="请输入班级或部门信息">
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="agree_terms" name="agree_terms" required>
+                        <label class="form-check-label" for="agree_terms">
+                            我已阅读并同意 <a href="#" class="text-primary">用户协议</a> 和 <a href="#" class="text-primary">隐私政策</a>
+                        </label>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus me-2"></i>注册账户
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="text-muted mb-2">已有账户？</p>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>立即登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

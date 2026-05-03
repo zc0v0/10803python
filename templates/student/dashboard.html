@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}学生首页 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-house-door text-primary me-2"></i>
+            欢迎回来，{{ current_user.name or current_user.username }}
+        </h2>
+        <p class="text-muted mt-1">开始您的学习之旅</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-book text-primary me-2"></i>
+                    我的课程
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if courses_data %}
+                    <div class="row">
+                        {% for data in courses_data %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 border-light shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h6 class="card-title mb-1">{{ data.course.title }}</h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-person me-1"></i>
+                                                {{ data.course.teacher.name or data.course.teacher.username }}
+                                            </small>
+                                        </div>
+                                        {% if data.completion_rate >= 90 %}
+                                        <span class="badge bg-success">已完成</span>
+                                        {% elif data.completion_rate > 0 %}
+                                        <span class="badge bg-warning">学习中</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">未开始</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span class="text-muted">学习进度</span>
+                                            <span class="fw-bold">{{ data.completion_rate|round(1) }}%</span>
+                                        </div>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" 
+                                                 style="width: {{ data.completion_rate }}%;"
+                                                 role="progressbar">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center small text-muted">
+                                        <span>
+                                            <i class="bi bi-folder me-1"></i>
+                                            {{ data.completed_materials }} / {{ data.total_materials }} 课件
+                                        </span>
+                                        <a href="{{ url_for('student.course_detail', course_id=data.course.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            继续学习 <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-book"></i>
+                        <h5>还没有选修课程</h5>
+                        <p>浏览课程中心，选择您感兴趣的课程开始学习</p>
+                        <a href="{{ url_for('student.courses') }}" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>浏览课程
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-calendar-check text-primary me-2"></i>
+                    待参加考试
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if available_exams %}
+                    <div class="list-group list-group-flush">
+                        {% for exam in available_exams[:3] %}
+                        <a href="{{ url_for('student.take_exam', exam_id=exam.id) }}" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ exam.title }}</h6>
+                                <span class="badge bg-primary">{{ exam.duration }}分钟</span>
+                            </div>
+                            <p class="mb-1 small text-muted">{{ exam.course.title }}</p>
+                            <small class="text-success">
+                                <i class="bi bi-play-circle me-1"></i>可以参加
+                            </small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-clipboard-check" style="font-size: 3rem;"></i>
+                        <p class="text-muted mb-0">暂无待参加的考试</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up text-primary me-2"></i>
+                    学习统计
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-primary">{{ courses_data|length }}</div>
+                            <div class="stat-label">选修课程</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-success">
+                                {% set completed = courses_data|selectattr('completion_rate', '>=', 90)|list %}
+                                {{ completed|length }}
+                            </div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="stat-number text-warning">{{ recent_grades|length }}</div>
+                            <div class="stat-label">考试成绩</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-warning">
+            <div class="card-header bg-warning bg-opacity-10 border-warning py-3">
+                <h5 class="mb-0 text-warning">
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    防作弊提示
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        考试期间禁止切屏
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        禁止复制粘贴操作
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        禁止使用开发者工具
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        异常行为将触发告警
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
