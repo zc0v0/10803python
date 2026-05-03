@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}编辑用户 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('admin.dashboard') }}">管理仪表盘</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('admin.users') }}">用户管理</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">编辑用户</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">
+            <i class="bi bi-person text-primary me-2"></i>
+            编辑用户
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil text-primary me-2"></i>
+                    用户信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">姓名</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   value="{{ user.name or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">角色</label>
+                            <select class="form-select" id="role" name="role">
+                                <option value="student" {% if user.role == 'student' %}selected{% endif %}>学生</option>
+                                <option value="teacher" {% if user.role == 'teacher' %}selected{% endif %}>教师</option>
+                                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理员</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="{{ user.email or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label">部门</label>
+                            <input type="text" class="form-control" id="department" name="department"
+                                   value="{{ user.department or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="class_name" class="form-label">班级</label>
+                        <input type="text" class="form-control" id="class_name" name="class_name"
+                               value="{{ user.class_name or '' }}">
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6 class="mb-3">
+                        <i class="bi bi-lock text-secondary me-2"></i>
+                        重置密码
+                        <small class="text-muted fw-normal">(留空则不修改)</small>
+                    </h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="new_password" class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="new_password" 
+                                   name="new_password" placeholder="输入新密码">
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+                            <i class="bi bi-x me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    用户信息概览
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                         style="width: 100px; height: 100px;">
+                        <i class="bi bi-person-circle text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="mb-1">{{ user.name or user.username }}</h4>
+                    <p class="text-muted mb-0">@{{ user.username }}</p>
+                </div>
+                
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-key me-2"></i>用户ID
+                        </span>
+                        <strong>{{ user.id }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-person-badge me-2"></i>角色
+                        </span>
+                        <span class="badge {% if user.role == 'student' %}bg-secondary{% elif user.role == 'teacher' %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if user.role == 'student' %}学生
+                            {% elif user.role == 'teacher' %}教师
+                            {% elif user.role == 'admin' %}管理员
+                            {% else %}{{ user.role }}
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-envelope me-2"></i>邮箱
+                        </span>
+                        <span>{{ user.email or '未设置' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-building me-2"></i>部门
+                        </span>
+                        <span>{{ user.department or '未设置' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-calendar me-2"></i>注册时间
+                        </span>
+                        <span>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '未知' }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}在线教育系统 - 欢迎{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 text-center">
+        <div class="mb-5">
+            <i class="bi bi-mortarboard-fill display-1 text-primary mb-4"></i>
+            <h1 class="display-4 fw-bold mb-3">在线教育点播系统</h1>
+            <p class="lead text-muted mb-4">集视频点播、防作弊考评于一体的智能在线教育平台</p>
+        </div>
+        
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 border-primary shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 mb-3 mx-auto" style="width: 80px;">
+                            <i class="bi bi-play-btn-fill text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title">视频点播</h5>
+                        <p class="card-text text-muted small">高清视频播放，实时追踪播放进度，精确记录完播率</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-danger shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-danger bg-opacity-10 rounded-circle p-3 mb-3 mx-auto" style="width: 80px;">
+                            <i class="bi bi-shield-check text-danger" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title">防作弊考评</h5>
+                        <p class="card-text text-muted small">多维度防作弊检测，秒级告警，确保考试公平公正</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-success shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3 mb-3 mx-auto" style="width: 80px;">
+                            <i class="bi bi-graph-up text-success" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title">智能报表</h5>
+                        <p class="card-text text-muted small">自动聚合一键导出学情追踪与成绩统计报表</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-3 d-sm-flex justify-content-center">
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-box-arrow-in-right me-2"></i>立即登录
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg px-5">
+                <i class="bi bi-person-plus me-2"></i>免费注册
+            </a>
+            {% else %}
+                {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-house-door me-2"></i>进入学生端
+                </a>
+                {% elif current_user.role == 'teacher' %}
+                <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-person-badge me-2"></i>进入教师端
+                </a>
+                {% elif current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-speedometer2 me-2"></i>进入管理端
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 mb-4">
+    <div class="col-md-6">
+        <div class="card border-primary h-100">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-exclamation me-2"></i>防作弊特性
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-warning bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-fullscreen-exit text-warning"></i>
+                        </div>
+                        <div>
+                            <strong>切屏检测</strong>
+                            <p class="text-muted small mb-0">鼠标离开窗口或窗口失去焦点即视为切屏</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-secondary bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-pause-circle text-secondary"></i>
+                        </div>
+                        <div>
+                            <strong>挂机检测</strong>
+                            <p class="text-muted small mb-0">监控用户活动，长时间无操作视为挂机</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-danger bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-hourglass-split text-danger"></i>
+                        </div>
+                        <div>
+                            <strong>异常答题</strong>
+                            <p class="text-muted small mb-0">答题时间异常快速或异常模式自动标记</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-info bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-clipboard text-info"></i>
+                        </div>
+                        <div>
+                            <strong>复制粘贴禁用</strong>
+                            <p class="text-muted small mb-0">考试期间禁止复制粘贴操作</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-success h-100">
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>核心功能
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-primary bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-play-circle text-primary"></i>
+                        </div>
+                        <div>
+                            <strong>视频点播系统</strong>
+                            <p class="text-muted small mb-0">支持多种视频格式，实时进度追踪，完播率统计</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-warning bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-bell text-warning"></i>
+                        </div>
+                        <div>
+                            <strong>秒级告警系统</strong>
+                            <p class="text-muted small mb-0">异常行为立即触发监考端告警通知</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-success bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-file-earmark-excel text-success"></i>
+                        </div>
+                        <div>
+                            <strong>报表导出</strong>
+                            <p class="text-muted small mb-0">一键导出Excel/CSV格式的学情追踪和成绩统计报表</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <div class="bg-info bg-opacity-10 rounded p-2 me-3">
+                            <i class="bi bi-pencil-square text-info"></i>
+                        </div>
+                        <div>
+                            <strong>打分评教</strong>
+                            <p class="text-muted small mb-0">教师在线打分，学生评教反馈，双向互动</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

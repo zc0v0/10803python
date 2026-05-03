@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}教师首页 - 在线教育系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-person-badge text-primary me-2"></i>
+            教师工作台
+        </h2>
+        <p class="text-muted mt-1">管理您的课程、考试和学生</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white rounded shadow-sm border-start border-4 border-primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-number text-primary">{{ stats.course_count }}</div>
+                    <div class="stat-label">教授课程</div>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-2 rounded">
+                    <i class="bi bi-book text-primary" style="font-size: 1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white rounded shadow-sm border-start border-4 border-success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-number text-success">{{ stats.student_count }}</div>
+                    <div class="stat-label">学生总数</div>
+                </div>
+                <div class="bg-success bg-opacity-10 p-2 rounded">
+                    <i class="bi bi-people text-success" style="font-size: 1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white rounded shadow-sm border-start border-4 border-warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-number text-warning">{{ stats.exam_count }}</div>
+                    <div class="stat-label">创建考试</div>
+                </div>
+                <div class="bg-warning bg-opacity-10 p-2 rounded">
+                    <i class="bi bi-clipboard-check text-warning" style="font-size: 1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white rounded shadow-sm border-start border-4 border-danger">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-number text-danger">{{ stats.alerts_today }}</div>
+                    <div class="stat-label">今日告警</div>
+                </div>
+                <div class="bg-danger bg-opacity-10 p-2 rounded">
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 1.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-book text-primary me-2"></i>
+                    我的课程
+                </h5>
+                <a href="{{ url_for('teacher.create_course') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>新建课程
+                </a>
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>课程名称</th>
+                                    <th>学生数</th>
+                                    <th>课件数</th>
+                                    <th>平均完播率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in courses %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ course.title }}</strong>
+                                            <div class="small text-muted">{{ course.description[:50] if course.description and course.description|length > 50 else course.description or '暂无描述' }}</div>
+                                        </div>
+                                    </td>
+                                    <td>{{ course.enrollments.count() }}</td>
+                                    <td>{{ course.materials.count() }}</td>
+                                    <td>
+                                        {% set avg_completion = course.get_average_completion() %}
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1 me-2" style="height: 8px; max-width: 80px;">
+                                                <div class="progress-bar {% if avg_completion >= 70 %}bg-success{% elif avg_completion >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                     style="width: {{ avg_completion }}%;"></div>
+                                            </div>
+                                            <span class="fw-bold">{{ avg_completion|round(1) }}%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('teacher.edit_course', course_id=course.id) }}" 
+                                               class="btn btn-sm btn-outline-primary" title="编辑">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{{ url_for('teacher.course_detail', course_id=course.id) }}" 
+                                               class="btn btn-sm btn-outline-secondary" title="详情">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('teacher.manage_materials', course_id=course.id) }}" 
+                                               class="btn btn-sm btn-outline-success" title="课件">
+                                                <i class="bi bi-folder"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-5">
+                        <i class="bi bi-book"></i>
+                        <h5>还没有创建课程</h5>
+                        <p>点击上方按钮创建您的第一门课程</p>
+                        <a href="{{ url_for('teacher.create_course') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>创建课程
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-exclamation text-warning me-2"></i>
+                    最近防作弊告警
+                </h5>
+                <a href="{{ url_for('teacher.alerts') }}" class="btn btn-sm btn-outline-warning">
+                    <i class="bi bi-list me-1"></i>查看全部
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_alerts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>学生</th>
+                                    <th>类型</th>
+                                    <th>描述</th>
+                                    <th>课程/考试</th>
+                                    <th>时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in recent_alerts[:10] %}
+                                <tr class="{% if not alert.is_resolved %}table-light{% endif %}">
+                                    <td>{{ alert.user.name or alert.user.username }}</td>
+                                    <td>
+                                        {% if alert.alert_type == 'screen_switch' %}
+                                        <span class="badge bg-warning">切屏</span>
+                                        {% elif alert.alert_type == 'inactivity' %}
+                                        <span class="badge bg-secondary">挂机</span>
+                                        {% elif alert.alert_type == 'anomaly_answer' %}
+                                        <span class="badge bg-danger">异常答题</span>
+                                        {% elif alert.alert_type == 'dev_tools' %}
+                                        <span class="badge bg-danger">开发者工具</span>
+                                        {% elif alert.alert_type == 'copy_paste' %}
+                                        <span class="badge bg-danger">复制粘贴</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ alert.alert_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ alert.description[:40] if alert.description and alert.description|length > 40 else alert.description or '-' }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if alert.course %}
+                                        <small class="text-secondary">{{ alert.course.title[:20] }}</small>
+                                        {% elif alert.exam %}
+                                        <small class="text-secondary">{{ alert.exam.title[:20] }}</small>
+                                        {% else %}
+                                        <small class="text-muted">-</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ alert.timestamp.strftime('%H:%M') }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-check-circle" style="font-size: 3rem; color: #198754;"></i>
+                        <p class="text-success mb-0">暂无异常告警记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check text-primary me-2"></i>
+                    最近考试
+                </h5>
+                <a href="{{ url_for('teacher.exams') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>全部考试
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_exams %}
+                    <div class="list-group list-group-flush">
+                        {% for exam in recent_exams[:5] %}
+                        <a href="{{ url_for('teacher.exam_detail', exam_id=exam.id) }}" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">{{ exam.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ exam.course.title }} | 
+                                        {{ exam.questions.count() }} 题 | 
+                                        {{ exam.duration }} 分钟
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    {% set attempts = exam.attempts.count() %}
+                                    <div class="small text-muted mb-1">
+                                        已参加: {{ attempts }} 人
+                                    </div>
+                                    {% if exam.is_active %}
+                                    <span class="badge bg-success">进行中</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">已结束</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-clipboard" style="font-size: 3rem;"></i>
+                        <p class="text-muted mb-0">暂无考试</p>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light">
+                <a href="{{ url_for('teacher.create_exam') }}" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg me-1"></i>创建新考试
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>
+                    快速报表
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('teacher.export_learning_report') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-graph-up me-2"></i>导出学情追踪报表
+                    </a>
+                    <a href="{{ url_for('teacher.export_grade_report') }}" class="btn btn-outline-success">
+                        <i class="bi bi-award me-2"></i>导出成绩统计报表
+                    </a>
+                    <a href="{{ url_for('teacher.export_cheating_report') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-shield-exclamation me-2"></i>导出作弊告警报表
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    系统说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-play-circle text-primary me-2"></i>
+                        <strong>视频监控：</strong>实时追踪播放进度、完播率
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        <strong>防作弊：</strong>切屏、挂机、异常答题检测
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-bell text-warning me-2"></i>
+                        <strong>告警系统：</strong>秒级触发监考端告警
+                    </li>
+                    <li>
+                        <i class="bi bi-file-earmark-excel text-danger me-2"></i>
+                        <strong>报表导出：</strong>一键导出Excel/CSV格式
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        const alertNotifier = new AlertNotifier({
+            pollInterval: 5000,
+            onNewAlert: function(alert) {
+                console.log('New alert:', alert);
+            }
+        });
+        
+        alertNotifier.start();
+    });
+</script>
+{% endblock %}
